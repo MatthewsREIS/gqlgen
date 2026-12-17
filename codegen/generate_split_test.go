@@ -129,8 +129,7 @@ func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
 
 	workDir := chdirToLocalSplitFixtureWorkspace(t)
 	cleanupSplitGeneratedFiles(workDir)
-	second := "type ShardProbe {\n  name: String\n}\n\nextend type Query {\n  shardProbe: ShardProbe\n}\n"
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "graph", "shardprobe.graphqls"), []byte(second), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(workDir, "graph", "subscription.graphqls"), []byte("type Subscription { tick: String! }\n"), 0o644))
 	t.Setenv("PATH", shimDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	generateSplitSnapshot(t)
 
