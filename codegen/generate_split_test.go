@@ -124,8 +124,10 @@ func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
 	require.NoError(t, err)
 	shimDir := t.TempDir()
 	logPath := filepath.Join(shimDir, "calls.log")
-	shim := "#!/bin/sh\necho \"$*\" >> " + logPath + "\nexec " + realGo + " \"$@\"\n"
+	shim := "#!/bin/sh\necho \"$*\" >> \"$SHIM_LOG\"\nexec \"$SHIM_GO\" \"$@\"\n"
 	require.NoError(t, os.WriteFile(filepath.Join(shimDir, "go"), []byte(shim), 0o755))
+	t.Setenv("SHIM_LOG", logPath)
+	t.Setenv("SHIM_GO", realGo)
 
 	workDir := chdirToLocalSplitFixtureWorkspace(t)
 	cleanupSplitGeneratedFiles(workDir)
