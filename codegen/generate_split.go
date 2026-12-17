@@ -502,6 +502,7 @@ func generateSplitShardImports(data *Data, shardImports []string) error {
 		return nil
 	}
 
+	data.Config.Packages.LoadAllNames(shardImports...)
 	for i, shardImport := range shardImports {
 		path := filepath.Join(
 			data.Config.Exec.Dir(),
