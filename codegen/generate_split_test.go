@@ -131,14 +131,16 @@ func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
 
 	workDir := chdirToLocalSplitFixtureWorkspace(t)
 	cleanupSplitGeneratedFiles(workDir)
-	require.NoError(t, os.WriteFile(filepath.Join(workDir, "graph", "subscription.graphqls"), []byte("type Subscription { tick: String! }\n"), 0o644))
+	subscription := filepath.Join(workDir, "graph", "subscription.graphqls")
+	subscriptionSchema := []byte("type Subscription { tick: String! }\n")
+	require.NoError(t, os.WriteFile(subscription, subscriptionSchema, 0o644))
 	t.Setenv("PATH", shimDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	generateSplitSnapshot(t)
 
 	calls, err := os.ReadFile(logPath)
 	require.NoError(t, err)
 	var shardLists int
-	for _, call := range strings.Split(string(calls), "\n") {
+	for call := range strings.SplitSeq(string(calls), "\n") {
 		if strings.HasPrefix(call, "list ") && strings.Contains(call, "/shards/") {
 			shardLists++
 		}
@@ -146,7 +148,7 @@ func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
 	require.Equal(t, 1, shardLists, string(calls))
 	shards, err := os.ReadDir(filepath.Join(workDir, "graph", "internal", "gqlgenexec", "shards"))
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, len(shards), 2, "fixture needs two shards for this test to tell batched from per-shard lookups")
+	require.GreaterOrEqual(t, len(shards), 2, "one shard cannot tell batched from per-shard calls")
 }
 
 func TestSplitOmitComplexityDoesNotReferenceComplexityRoot(t *testing.T) {
