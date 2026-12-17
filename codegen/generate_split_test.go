@@ -114,8 +114,8 @@ func TestSplitPackagesDeterminism(t *testing.T) {
 	require.Equal(t, firstRun, secondRun)
 }
 
-// Each shard import used to cost its own `go list` (two processes) to learn the
-// shard's package name; with hundreds of shards that dominated generation.
+// Shard import names load in one `go list`; a per-shard lookup costs two go
+// processes, which dominates generation with hundreds of shards.
 func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("shell shim")
