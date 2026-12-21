@@ -8,8 +8,10 @@ import (
 	"go/token"
 	"go/types"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -110,6 +112,43 @@ func TestSplitPackagesDeterminism(t *testing.T) {
 	secondRun := generateSplitSnapshot(t)
 
 	require.Equal(t, firstRun, secondRun)
+}
+
+// Shard import names load in one `go list`; a per-shard lookup costs two go
+// processes, which dominates generation with hundreds of shards.
+func TestSplitShardImportNamesLoadInOneGoList(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell shim")
+	}
+	realGo, err := exec.LookPath("go")
+	require.NoError(t, err)
+	shimDir := t.TempDir()
+	logPath := filepath.Join(shimDir, "calls.log")
+	shim := "#!/bin/sh\necho \"$*\" >> \"$SHIM_LOG\"\nexec \"$SHIM_GO\" \"$@\"\n"
+	require.NoError(t, os.WriteFile(filepath.Join(shimDir, "go"), []byte(shim), 0o755))
+	t.Setenv("SHIM_LOG", logPath)
+	t.Setenv("SHIM_GO", realGo)
+
+	workDir := chdirToLocalSplitFixtureWorkspace(t)
+	cleanupSplitGeneratedFiles(workDir)
+	subscription := filepath.Join(workDir, "graph", "subscription.graphqls")
+	subscriptionSchema := []byte("type Subscription { tick: String! }\n")
+	require.NoError(t, os.WriteFile(subscription, subscriptionSchema, 0o644))
+	t.Setenv("PATH", shimDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	generateSplitSnapshot(t)
+
+	calls, err := os.ReadFile(logPath)
+	require.NoError(t, err)
+	var shardLists int
+	for call := range strings.SplitSeq(string(calls), "\n") {
+		if strings.HasPrefix(call, "list ") && strings.Contains(call, "/shards/") {
+			shardLists++
+		}
+	}
+	require.Equal(t, 1, shardLists, string(calls))
+	shards, err := os.ReadDir(filepath.Join(workDir, "graph", "internal", "gqlgenexec", "shards"))
+	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(shards), 2, "one shard cannot tell batched from per-shard calls")
 }
 
 func TestSplitOmitComplexityDoesNotReferenceComplexityRoot(t *testing.T) {
