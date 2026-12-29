@@ -945,9 +945,10 @@ func TestWebsocketWithPingPongInterval(t *testing.T) {
 			msg := readOp(c)
 			assert.Equal(t, graphqltransportwsPongMsg, msg.Type)
 
-			// server message
+			// server message; the 10ms pong ticker keeps firing, so a loaded runner
+			// can deliver extra pongs ahead of it
 			h.SendNextSubscriptionMessage()
-			msg = readOp(c)
+			msg = readOpSkipping(c, graphqltransportwsPongMsg)
 			require.Equal(t, graphqltransportwsNextMsg, msg.Type, string(msg.Payload))
 			require.Equal(t, "test_1", msg.ID, string(msg.Payload))
 			require.JSONEq(t, `{"data":{"name":"test"}}`, string(msg.Payload))
@@ -981,6 +982,15 @@ func wsConnectWithSubprotocol(url, subprotocol string) *websocket.Conn {
 func writeRaw(conn *websocket.Conn, msg string) {
 	if err := conn.WriteMessage(websocket.TextMessage, []byte(msg)); err != nil {
 		panic(err)
+	}
+}
+
+// readOpSkipping reads the next message whose type is not skipType.
+func readOpSkipping(conn *websocket.Conn, skipType string) operationMessage {
+	for {
+		if msg := readOp(conn); msg.Type != skipType {
+			return msg
+		}
 	}
 }
 
