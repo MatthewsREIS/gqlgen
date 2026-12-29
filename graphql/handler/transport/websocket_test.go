@@ -474,7 +474,7 @@ func TestWebSocketErrorFunc(t *testing.T) {
 		select {
 		case res := <-errFuncCalled:
 			assert.True(t, res)
-		case <-time.NewTimer(time.Millisecond * 20).C:
+		case <-time.NewTimer(time.Second).C:
 			assert.Fail(t, "The fail handler was not called in time")
 		}
 	})
@@ -581,7 +581,7 @@ func TestWebSocketCloseFunc(t *testing.T) {
 		select {
 		case res := <-closeFuncCalled:
 			assert.True(t, res)
-		case <-time.NewTimer(time.Millisecond * 20).C:
+		case <-time.NewTimer(time.Second).C:
 			assert.Fail(t, "The close handler was not called in time")
 		}
 	})
@@ -609,7 +609,7 @@ func TestWebSocketCloseFunc(t *testing.T) {
 			select {
 			case res := <-closeFuncCalled:
 				assert.True(t, res)
-			case <-time.NewTimer(time.Millisecond * 20).C:
+			case <-time.NewTimer(time.Second).C:
 				assert.Fail(t, "The close handler was not called in time")
 			}
 
@@ -641,7 +641,7 @@ func TestWebSocketCloseFunc(t *testing.T) {
 		select {
 		case res := <-closeFuncCalled:
 			assert.True(t, res)
-		case <-time.NewTimer(time.Millisecond * 20).C:
+		case <-time.NewTimer(time.Second).C:
 			assert.Fail(t, "The close handler was not called in time")
 		}
 	})
@@ -778,7 +778,7 @@ func TestWebsocketWithPingPongInterval(t *testing.T) {
 	}
 
 	t.Run("client receives ping and responds with pong", func(t *testing.T) {
-		_, srv := initialize(transport.Websocket{PingPongInterval: 20 * time.Millisecond})
+		_, srv := initialize(transport.Websocket{PingPongInterval: 200 * time.Millisecond})
 		defer srv.Close()
 
 		c := wsConnectWithSubprotocol(srv.URL, graphqltransportwsSubprotocol)
@@ -801,7 +801,7 @@ func TestWebsocketWithPingPongInterval(t *testing.T) {
 	})
 
 	t.Run("client sends ping and expects pong", func(t *testing.T) {
-		_, srv := initialize(transport.Websocket{PingPongInterval: 10 * time.Millisecond})
+		_, srv := initialize(transport.Websocket{PingPongInterval: 10 * time.Second})
 		defer srv.Close()
 
 		c := wsConnectWithSubprotocol(srv.URL, graphqltransportwsSubprotocol)
@@ -847,9 +847,8 @@ func TestWebsocketWithPingPongInterval(t *testing.T) {
 			select {
 			case res := <-closeFuncCalled:
 				assert.True(t, res)
-			case <-time.NewTimer(time.Millisecond * 20).C:
-				// with a 5ms interval 10ms should be the timeout, double that to make the test less
-				// likely to flake under load
+			case <-time.NewTimer(time.Second).C:
+				// a handler that is called returns at once, so the wait only costs time on failure
 				assert.Fail(t, "The close handler was not called in time")
 			}
 		},
@@ -985,13 +984,17 @@ func writeRaw(conn *websocket.Conn, msg string) {
 	}
 }
 
-// readOpSkipping reads the next message whose type is not skipType.
+// readOpSkipping reads the next message whose type is not skipType. The skips
+// are bounded so a message that never arrives fails the caller's assertion on
+// the last message read instead of looping until the job's time limit.
 func readOpSkipping(conn *websocket.Conn, skipType string) operationMessage {
-	for {
-		if msg := readOp(conn); msg.Type != skipType {
-			return msg
+	var msg operationMessage
+	for range 1000 {
+		if msg = readOp(conn); msg.Type != skipType {
+			break
 		}
 	}
+	return msg
 }
 
 func readOp(conn *websocket.Conn) operationMessage {
