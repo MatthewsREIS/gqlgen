@@ -785,27 +785,6 @@ func marshalOBoolean2ᚖbool(ctx context.Context, ec shardruntime.ObjectExecutio
 }
 
 // split_codecs_.gotpl — marshal
-func marshalOString2ᚖstring(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
-	if value == nil {
-		return graphql.Null
-	}
-	rv := reflect.ValueOf(value)
-	if rv.Kind() == reflect.Ptr && rv.IsNil() {
-		return graphql.Null
-	}
-	if rv.Kind() == reflect.Struct {
-		ptr := reflect.New(rv.Type())
-		ptr.Elem().Set(rv)
-		value = ptr.Interface()
-	}
-	_ = sel
-	_ = ctx
-	v := value.(*string)
-	res := graphql.MarshalString(*v)
-	return res
-}
-
-// split_codecs_.gotpl — marshal
 func marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
 	if value == nil {
 		return graphql.Null
@@ -1082,18 +1061,6 @@ func unmarshalOBoolean2ᚖbool(ctx context.Context, ec shardruntime.ObjectExecut
 		return nil, nil
 	}
 	res, err := graphql.UnmarshalBoolean(value)
-	if err != nil {
-		return nil, graphql.ErrorOnPath(ctx, err)
-	}
-	return &res, nil
-}
-
-// split_codecs_.gotpl — unmarshal
-func unmarshalOString2ᚖstring(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
-	if value == nil {
-		return nil, nil
-	}
-	res, err := graphql.UnmarshalString(value)
 	if err != nil {
 		return nil, graphql.ErrorOnPath(ctx, err)
 	}

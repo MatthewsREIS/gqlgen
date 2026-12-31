@@ -93,6 +93,52 @@ func __splitArgs_field_Entity_findManyContactByNames_args(ctx context.Context, e
 	return args, nil
 }
 
+// split_args_.gotpl — args for Entity.findManyCrateBySkuAndRegions
+func __splitArgs_field_Entity_findManyCrateBySkuAndRegions_args(ctx context.Context, ec shardruntime.ObjectExecutionContext, rawArgs map[string]any) (map[string]any, error) {
+	args := map[string]any{}
+	var arg0 []*model.CrateBySkuAndRegionsInput
+	if tmp, ok := rawArgs["reps"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("reps"))
+		data, err := ec.UnmarshalCodec(ctx, "unmarshalNCrateBySkuAndRegionsInput2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrateBySkuAndRegionsInput", tmp)
+		if err != nil {
+			return nil, err
+		}
+		if data != nil {
+			arg0 = data.([]*model.CrateBySkuAndRegionsInput)
+		}
+	}
+	args["reps"] = arg0
+	return args, nil
+}
+
+// split_args_.gotpl — args for Entity.findPartBySkuAndRegion
+func __splitArgs_field_Entity_findPartBySkuAndRegion_args(ctx context.Context, ec shardruntime.ObjectExecutionContext, rawArgs map[string]any) (map[string]any, error) {
+	args := map[string]any{}
+	var arg0 string
+	if tmp, ok := rawArgs["sku"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sku"))
+		data, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", tmp)
+		if err != nil {
+			return nil, err
+		}
+		arg0 = data.(string)
+	}
+	args["sku"] = arg0
+	var arg1 *string
+	if tmp, ok := rawArgs["region"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("region"))
+		data, err := ec.UnmarshalCodec(ctx, "unmarshalOString2ᚖstring", tmp)
+		if err != nil {
+			return nil, err
+		}
+		if data != nil {
+			arg1 = data.(*string)
+		}
+	}
+	args["region"] = arg1
+	return args, nil
+}
+
 // split_args_.gotpl — args for Entity.findPlanetByName
 func __splitArgs_field_Entity_findPlanetByName_args(ctx context.Context, ec shardruntime.ObjectExecutionContext, rawArgs map[string]any) (map[string]any, error) {
 	args := map[string]any{}
@@ -173,6 +219,61 @@ func __splitInput_ContactByNamesInput(ctx context.Context, ec shardruntime.Objec
 	return it, nil
 }
 
+// split_inputs_.gotpl
+func __splitInput_CrateBySkuAndRegionsInput(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (model.CrateBySkuAndRegionsInput, error) {
+	// If already unmarshaled to the correct type, return directly.
+	if typed, ok := obj.(model.CrateBySkuAndRegionsInput); ok {
+		return typed, nil
+	}
+	if typed, ok := obj.(*model.CrateBySkuAndRegionsInput); ok {
+		if typed == nil {
+			var zero model.CrateBySkuAndRegionsInput
+			return zero, nil
+		}
+		return *typed, nil
+	}
+	var it model.CrateBySkuAndRegionsInput
+	if obj == nil {
+		return it, nil
+	}
+	asMap := map[string]any{}
+	rawMap, ok := obj.(map[string]any)
+	if !ok {
+		return it, fmt.Errorf("unmarshalInputCrateBySkuAndRegionsInput: expected map[string]any, got %T", obj)
+	}
+	for k, v := range rawMap {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"Sku", "Region"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "Sku":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("Sku"))
+			data, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", v)
+			if err != nil {
+				return it, err
+			}
+			it.Sku = data.(string)
+		case "Region":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("Region"))
+			data, err := ec.UnmarshalCodec(ctx, "unmarshalOString2ᚖstring", v)
+			if err != nil {
+				return it, err
+			}
+			if data != nil {
+				it.Region = data.(*string)
+			}
+		}
+	}
+
+	return it, nil
+}
+
 // split_codecs_.gotpl — marshal
 func marshalNAccount2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐAccount(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
 	handler, ok := shardruntime.LookupObject(splitScope, "Account")
@@ -228,6 +329,50 @@ func marshalNID2string(ctx context.Context, ec shardruntime.ObjectExecutionConte
 		}
 	}
 	return res
+}
+
+// split_codecs_.gotpl — marshal
+func marshalNPart2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐPart(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	handler, ok := shardruntime.LookupObject(splitScope, "Part")
+	if !ok {
+		panic("missing object shard handler for Part")
+	}
+	{
+		rv := reflect.ValueOf(value)
+		if rv.Kind() == reflect.Struct {
+			ptr := reflect.New(rv.Type())
+			ptr.Elem().Set(rv)
+			value = ptr.Interface()
+		}
+	}
+	return handler(ctx, ec, sel, value)
+}
+
+// split_codecs_.gotpl — marshal
+func marshalNPart2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐPart(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	if value == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	rv := reflect.ValueOf(value)
+	if rv.Kind() == reflect.Ptr && rv.IsNil() {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	if rv.Kind() == reflect.Struct {
+		ptr := reflect.New(rv.Type())
+		ptr.Elem().Set(rv)
+		value = ptr.Interface()
+	}
+	handler, ok := shardruntime.LookupObject(splitScope, "Part")
+	if !ok {
+		panic("missing object shard handler for Part")
+	}
+	return handler(ctx, ec, sel, value)
 }
 
 // split_codecs_.gotpl — marshal
@@ -469,11 +614,113 @@ func marshalOContact2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederation�
 }
 
 // split_codecs_.gotpl — marshal
+func marshalOCrate2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrate(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	handler, ok := shardruntime.LookupObject(splitScope, "Crate")
+	if !ok {
+		panic("missing object shard handler for Crate")
+	}
+	{
+		rv := reflect.ValueOf(value)
+		if rv.Kind() == reflect.Struct {
+			ptr := reflect.New(rv.Type())
+			ptr.Elem().Set(rv)
+			value = ptr.Interface()
+		}
+	}
+	return handler(ctx, ec, sel, value)
+}
+
+// split_codecs_.gotpl — marshal
+func marshalOCrate2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrate(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	if value == nil {
+		return graphql.Null
+	}
+	rv := reflect.ValueOf(value)
+	if rv.Kind() == reflect.Slice && rv.IsNil() {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, rv.Len())
+	var wg sync.WaitGroup
+	isLen1 := rv.Len() == 1
+	if !isLen1 {
+		wg.Add(rv.Len())
+	}
+	for i := 0; i < rv.Len(); i++ {
+		i := i
+		fc := &graphql.FieldContext{
+			Index: &i,
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.MarshalCodec(ctx, "marshalOCrate2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrate", sel, rv.Index(i).Interface())
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+	}
+	wg.Wait()
+	return ret
+}
+
+// split_codecs_.gotpl — marshal
+func marshalOCrate2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrate(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	if value == nil {
+		return graphql.Null
+	}
+	rv := reflect.ValueOf(value)
+	if rv.Kind() == reflect.Ptr && rv.IsNil() {
+		return graphql.Null
+	}
+	if rv.Kind() == reflect.Struct {
+		ptr := reflect.New(rv.Type())
+		ptr.Elem().Set(rv)
+		value = ptr.Interface()
+	}
+	handler, ok := shardruntime.LookupObject(splitScope, "Crate")
+	if !ok {
+		panic("missing object shard handler for Crate")
+	}
+	return handler(ctx, ec, sel, value)
+}
+
+// split_codecs_.gotpl — marshal
 func marshalOString2string(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
 	_ = sel
 	_ = ctx
 	v := value.(string)
 	res := graphql.MarshalString(v)
+	return res
+}
+
+// split_codecs_.gotpl — marshal
+func marshalOString2ᚖstring(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	if value == nil {
+		return graphql.Null
+	}
+	rv := reflect.ValueOf(value)
+	if rv.Kind() == reflect.Ptr && rv.IsNil() {
+		return graphql.Null
+	}
+	if rv.Kind() == reflect.Struct {
+		ptr := reflect.New(rv.Type())
+		ptr.Elem().Set(rv)
+		value = ptr.Interface()
+	}
+	_ = sel
+	_ = ctx
+	v := value.(*string)
+	res := graphql.MarshalString(*v)
 	return res
 }
 
@@ -510,6 +757,23 @@ func unmarshalNContactByNamesInput2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋplu
 		}
 		if elem != nil {
 			res[i] = elem.(*model.ContactByNamesInput)
+		}
+	}
+	return res, nil
+}
+
+// split_codecs_.gotpl — unmarshal
+func unmarshalNCrateBySkuAndRegionsInput2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrateBySkuAndRegionsInput(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	vSlice := graphql.CoerceList(value)
+	res := make([]*model.CrateBySkuAndRegionsInput, len(vSlice))
+	for i := range vSlice {
+		elemCtx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		elem, err := ec.UnmarshalCodec(elemCtx, "unmarshalOCrateBySkuAndRegionsInput2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrateBySkuAndRegionsInput", vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+		if elem != nil {
+			res[i] = elem.(*model.CrateBySkuAndRegionsInput)
 		}
 	}
 	return res, nil
@@ -572,7 +836,40 @@ func unmarshalOContactByNamesInput2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋplugin
 }
 
 // split_codecs_.gotpl — unmarshal
+func unmarshalOCrateBySkuAndRegionsInput2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrateBySkuAndRegionsInput(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	res, err := __splitInput_CrateBySkuAndRegionsInput(ctx, ec, value)
+	if err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+// split_codecs_.gotpl — unmarshal
+func unmarshalOCrateBySkuAndRegionsInput2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐCrateBySkuAndRegionsInput(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	if value == nil {
+		return nil, nil
+	}
+	res, err := __splitInput_CrateBySkuAndRegionsInput(ctx, ec, value)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+// split_codecs_.gotpl — unmarshal
 func unmarshalOString2string(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
 	res, err := graphql.UnmarshalString(value)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+// split_codecs_.gotpl — unmarshal
+func unmarshalOString2ᚖstring(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	if value == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalString(value)
+	if err != nil {
+		return nil, graphql.ErrorOnPath(ctx, err)
+	}
+	return &res, nil
 }

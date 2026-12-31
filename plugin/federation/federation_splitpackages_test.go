@@ -34,7 +34,7 @@ func splitPackagesClient(entities splitgen.EntityResolver) *client.Client {
 }
 
 // Intent: federation works under exec.layout split-packages, the layout large
-// schemas need (fork patch that enables federation there).
+// schemas need.
 func TestSplitPackagesFederation(t *testing.T) {
 	c := splitPackagesClient(nil)
 
@@ -67,6 +67,43 @@ func TestSplitPackagesFederation(t *testing.T) {
 		require.Equal(t, "Countess", resp.Entities[1].Title)
 		require.Equal(t, 6779, resp.Entities[2].Diameter)
 		require.Equal(t, 642, resp.Entities[2].Mass)
+	})
+
+	// A null representation value reaches the entity as nil, as in the other layouts.
+	t.Run("null @requires fields and compound key parts", func(t *testing.T) {
+		var resp struct {
+			Entities []struct {
+				Sku, Name        string
+				Region, Nickname *string
+				Moons            *int
+			} `json:"_entities"`
+		}
+
+		c.MustPost(
+			entityQuery([]string{
+				"Part {sku region}",
+				"Crate {sku region}",
+				"Contact {name nickname}",
+				"Planet {name moons}",
+			}),
+			&resp,
+			client.Var("representations", []map[string]any{
+				{"__typename": "Part", "sku": "p1", "region": nil},
+				{"__typename": "Crate", "sku": "c1", "region": nil},
+				{"__typename": "Contact", "name": "Ada", "company": "Engines", "title": "Countess", "nickname": nil},
+				{"__typename": "Planet", "name": "Mars", "diameter": 6779, "mass": 642, "moons": nil},
+			}),
+		)
+
+		require.Len(t, resp.Entities, 4)
+		require.Equal(t, "p1", resp.Entities[0].Sku)
+		require.Nil(t, resp.Entities[0].Region)
+		require.Equal(t, "c1", resp.Entities[1].Sku)
+		require.Nil(t, resp.Entities[1].Region)
+		require.Equal(t, "Ada", resp.Entities[2].Name)
+		require.Nil(t, resp.Entities[2].Nickname)
+		require.Equal(t, "Mars", resp.Entities[3].Name)
+		require.Nil(t, resp.Entities[3].Moons)
 	})
 
 	t.Run("service SDL", func(t *testing.T) {

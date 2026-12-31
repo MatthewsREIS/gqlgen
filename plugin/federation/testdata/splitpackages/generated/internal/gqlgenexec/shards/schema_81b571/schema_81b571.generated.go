@@ -21,6 +21,12 @@ func init() {
 	shardruntime.RegisterObject(splitScope, "Contact", func(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
 		return _Contact(ctx, ec, sel, obj)
 	})
+	shardruntime.RegisterObject(splitScope, "Crate", func(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
+		return _Crate(ctx, ec, sel, obj)
+	})
+	shardruntime.RegisterObject(splitScope, "Part", func(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
+		return _Part(ctx, ec, sel, obj)
+	})
 	shardruntime.RegisterObject(splitScope, "Planet", func(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
 		return _Planet(ctx, ec, sel, obj)
 	})
@@ -96,6 +102,13 @@ func _Contact(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "nickname":
+			out.Values[i] = ec.ResolveField(ctx, "Contact", "nickname", field, obj)
+		case "greeting":
+			out.Values[i] = ec.ResolveField(ctx, "Contact", "greeting", field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "label":
 			out.Values[i] = ec.ResolveField(ctx, "Contact", "label", field, obj)
 			if out.Values[i] == graphql.Null {
@@ -106,6 +119,88 @@ func _Contact(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	ec.AddDeferred(int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var crateImplementors = []string{"Crate", "_Entity"}
+
+func _Crate(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.GetOperationContext(), sel, crateImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Crate")
+		case "sku":
+			out.Values[i] = ec.ResolveField(ctx, "Crate", "sku", field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "region":
+			out.Values[i] = ec.ResolveField(ctx, "Crate", "region", field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	ec.AddDeferred(int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var partImplementors = []string{"Part", "_Entity"}
+
+func _Part(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.GetOperationContext(), sel, partImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Part")
+		case "sku":
+			out.Values[i] = ec.ResolveField(ctx, "Part", "sku", field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "region":
+			out.Values[i] = ec.ResolveField(ctx, "Part", "region", field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -152,6 +247,13 @@ func _Planet(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel as
 			}
 		case "mass":
 			out.Values[i] = ec.ResolveField(ctx, "Planet", "mass", field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "moons":
+			out.Values[i] = ec.ResolveField(ctx, "Planet", "moons", field, obj)
+		case "orbit":
+			out.Values[i] = ec.ResolveField(ctx, "Planet", "orbit", field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -255,8 +357,56 @@ func marshalNThing2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtes
 	return handler(ctx, ec, sel, value)
 }
 
+// split_codecs_.gotpl — marshal
+func marshalOInt2int(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	_ = sel
+	_ = ctx
+	v := value.(int)
+	res := graphql.MarshalInt(v)
+	return res
+}
+
+// split_codecs_.gotpl — marshal
+func marshalOInt2ᚖint(ctx context.Context, ec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, value any) graphql.Marshaler {
+	if value == nil {
+		return graphql.Null
+	}
+	rv := reflect.ValueOf(value)
+	if rv.Kind() == reflect.Ptr && rv.IsNil() {
+		return graphql.Null
+	}
+	if rv.Kind() == reflect.Struct {
+		ptr := reflect.New(rv.Type())
+		ptr.Elem().Set(rv)
+		value = ptr.Interface()
+	}
+	_ = sel
+	_ = ctx
+	v := value.(*int)
+	res := graphql.MarshalInt(*v)
+	return res
+}
+
 // split_codecs_.gotpl — unmarshal
 func unmarshalNInt2int(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
 	res, err := graphql.UnmarshalInt(value)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+// split_codecs_.gotpl — unmarshal
+func unmarshalOInt2int(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	res, err := graphql.UnmarshalInt(value)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+// split_codecs_.gotpl — unmarshal
+func unmarshalOInt2ᚖint(ctx context.Context, ec shardruntime.ObjectExecutionContext, value any) (any, error) {
+	if value == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalInt(value)
+	if err != nil {
+		return nil, graphql.ErrorOnPath(ctx, err)
+	}
+	return &res, nil
 }

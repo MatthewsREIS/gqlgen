@@ -41,22 +41,12 @@ func (ec *executionContext) __resolve_entities(ctx context.Context, representati
 
 	repsMap := ec.buildRepresentationGroups(ctx, representations)
 
-	switch len(repsMap) {
-	case 0:
-		return list
-	case 1:
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
-	default:
-		// Lookups run one at a time: resolvers may share a per-request transaction,
-		// and one database connection cannot run two queries at once.
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
+	// Lookups run one at a time: resolvers may share a per-request transaction,
+	// and one database connection cannot run two queries at once.
+	for typeName, reps := range repsMap {
+		ec.resolveEntityGroup(ctx, typeName, reps, list)
 	}
+	return list
 }
 
 type EntityWithIndex struct {
@@ -122,6 +112,8 @@ func isMulti(typeName string) bool {
 	switch typeName {
 	case "Contact":
 		return true
+	case "Crate":
+		return true
 	default:
 		return false
 	}
@@ -153,10 +145,44 @@ func (ec *executionContext) resolveEntity(
 			if err != nil {
 				return nil, fmt.Errorf(`unmarshalling param 0 for findAccountByID(): %w`, err)
 			}
-			id0 := value0.(string)
+			var id0 string
+			if value0 != nil {
+				id0 = value0.(string)
+			}
 			entity, err := ec.resolvers.Entity().FindAccountByID(ctx, id0)
 			if err != nil {
 				return nil, fmt.Errorf(`resolving Entity "Account": %w`, err)
+			}
+
+			return entity, nil
+		}
+	case "Part":
+		resolverName, err := entityResolverNameForPart(ctx, rep)
+		if err != nil {
+			return nil, fmt.Errorf(`finding resolver for Entity "Part": %w`, err)
+		}
+		switch resolverName {
+
+		case "findPartBySkuAndRegion":
+			value0, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", rep["sku"])
+			if err != nil {
+				return nil, fmt.Errorf(`unmarshalling param 0 for findPartBySkuAndRegion(): %w`, err)
+			}
+			var id0 string
+			if value0 != nil {
+				id0 = value0.(string)
+			}
+			value1, err := ec.UnmarshalCodec(ctx, "unmarshalOString2ᚖstring", rep["region"])
+			if err != nil {
+				return nil, fmt.Errorf(`unmarshalling param 1 for findPartBySkuAndRegion(): %w`, err)
+			}
+			var id1 *string
+			if value1 != nil {
+				id1 = value1.(*string)
+			}
+			entity, err := ec.resolvers.Entity().FindPartBySkuAndRegion(ctx, id0, id1)
+			if err != nil {
+				return nil, fmt.Errorf(`resolving Entity "Part": %w`, err)
 			}
 
 			return entity, nil
@@ -173,25 +199,48 @@ func (ec *executionContext) resolveEntity(
 			if err != nil {
 				return nil, fmt.Errorf(`unmarshalling param 0 for findPlanetByName(): %w`, err)
 			}
-			id0 := value0.(string)
+			var id0 string
+			if value0 != nil {
+				id0 = value0.(string)
+			}
 			entity, err := ec.resolvers.Entity().FindPlanetByName(ctx, id0)
 			if err != nil {
 				return nil, fmt.Errorf(`resolving Entity "Planet": %w`, err)
 			}
 
-			required0, err := ec.UnmarshalCodec(ctx, "unmarshalNInt2int", rep["diameter"])
+			required0, err := ec.UnmarshalCodec(ctx, "unmarshalOInt2ᚖint", rep["moons"])
 			if err != nil {
 				return nil, err
 			}
-			entity.Diameter = required0.(int)
+			var typed0 *int
+			if required0 != nil {
+				typed0 = required0.(*int)
+			}
+			entity.Moons = typed0
 			if err != nil {
 				return nil, err
 			}
-			required1, err := ec.UnmarshalCodec(ctx, "unmarshalNInt2int", rep["mass"])
+			required1, err := ec.UnmarshalCodec(ctx, "unmarshalNInt2int", rep["diameter"])
 			if err != nil {
 				return nil, err
 			}
-			entity.Mass = required1.(int)
+			var typed1 int
+			if required1 != nil {
+				typed1 = required1.(int)
+			}
+			entity.Diameter = typed1
+			if err != nil {
+				return nil, err
+			}
+			required2, err := ec.UnmarshalCodec(ctx, "unmarshalNInt2int", rep["mass"])
+			if err != nil {
+				return nil, err
+			}
+			var typed2 int
+			if required2 != nil {
+				typed2 = required2.(int)
+			}
+			entity.Mass = typed2
 			if err != nil {
 				return nil, err
 			}
@@ -233,7 +282,10 @@ func (ec *executionContext) resolveManyEntities(
 				if err != nil {
 					return errors.New(fmt.Sprintf("Field %s undefined in schema.", "name"))
 				}
-				id0 := value0.(string)
+				var id0 string
+				if value0 != nil {
+					id0 = value0.(string)
+				}
 
 				typedReps[i] = &model.ContactByNamesInput{
 					Name: id0,
@@ -246,22 +298,90 @@ func (ec *executionContext) resolveManyEntities(
 			}
 
 			for i, entity := range entities {
-				required0, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", reps[i].entity["company"])
+				required0, err := ec.UnmarshalCodec(ctx, "unmarshalOString2ᚖstring", reps[i].entity["nickname"])
 				if err != nil {
 					return err
 				}
-				entity.Company = required0.(string)
+				var typed0 *string
+				if required0 != nil {
+					typed0 = required0.(*string)
+				}
+				entity.Nickname = typed0
 				if err != nil {
 					return err
 				}
-				required1, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", reps[i].entity["title"])
+				required1, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", reps[i].entity["company"])
 				if err != nil {
 					return err
 				}
-				entity.Title = required1.(string)
+				var typed1 string
+				if required1 != nil {
+					typed1 = required1.(string)
+				}
+				entity.Company = typed1
 				if err != nil {
 					return err
 				}
+				required2, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", reps[i].entity["title"])
+				if err != nil {
+					return err
+				}
+				var typed2 string
+				if required2 != nil {
+					typed2 = required2.(string)
+				}
+				entity.Title = typed2
+				if err != nil {
+					return err
+				}
+				list[reps[i].index] = entity
+			}
+			return nil
+
+		default:
+			return fmt.Errorf("unknown resolver: %s", resolverName)
+		}
+
+	case "Crate":
+		resolverName, err := entityResolverNameForCrate(ctx, reps[0].entity)
+		if err != nil {
+			return fmt.Errorf(`finding resolver for Entity "Crate": %w`, err)
+		}
+		switch resolverName {
+
+		case "findManyCrateBySkuAndRegions":
+			typedReps := make([]*model.CrateBySkuAndRegionsInput, len(reps))
+
+			for i, rep := range reps {
+				value0, err := ec.UnmarshalCodec(ctx, "unmarshalNString2string", rep.entity["sku"])
+				if err != nil {
+					return errors.New(fmt.Sprintf("Field %s undefined in schema.", "sku"))
+				}
+				var id0 string
+				if value0 != nil {
+					id0 = value0.(string)
+				}
+				value1, err := ec.UnmarshalCodec(ctx, "unmarshalOString2ᚖstring", rep.entity["region"])
+				if err != nil {
+					return errors.New(fmt.Sprintf("Field %s undefined in schema.", "region"))
+				}
+				var id1 *string
+				if value1 != nil {
+					id1 = value1.(*string)
+				}
+
+				typedReps[i] = &model.CrateBySkuAndRegionsInput{
+					Sku:    id0,
+					Region: id1,
+				}
+			}
+
+			entities, err := ec.resolvers.Entity().FindManyCrateBySkuAndRegions(ctx, typedReps)
+			if err != nil {
+				return err
+			}
+
+			for i, entity := range entities {
 				list[reps[i].index] = entity
 			}
 			return nil
@@ -342,6 +462,96 @@ func entityResolverNameForContact(ctx context.Context, rep EntityRepresentation)
 		return "findManyContactByNames", nil
 	}
 	return "", fmt.Errorf("%w for Contact due to %v", ErrTypeNotFound,
+		errors.Join(entityResolverErrs...).Error())
+}
+
+func entityResolverNameForCrate(ctx context.Context, rep EntityRepresentation) (string, error) {
+	// we collect errors because a later entity resolver may work fine
+	// when an entity has multiple keys
+	entityResolverErrs := []error{}
+	for {
+		var (
+			m   EntityRepresentation
+			val any
+			ok  bool
+		)
+		_ = val
+		// if all of the KeyFields values for this resolver are null,
+		// we shouldn't use use it
+		allNull := true
+		m = rep
+		val, ok = m["sku"]
+		if !ok {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to missing Key Field \"sku\" for Crate", ErrTypeNotFound))
+			break
+		}
+		if allNull {
+			allNull = val == nil
+		}
+		m = rep
+		val, ok = m["region"]
+		if !ok {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to missing Key Field \"region\" for Crate", ErrTypeNotFound))
+			break
+		}
+		if allNull {
+			allNull = val == nil
+		}
+		if allNull {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to all null value KeyFields for Crate", ErrTypeNotFound))
+			break
+		}
+		return "findManyCrateBySkuAndRegions", nil
+	}
+	return "", fmt.Errorf("%w for Crate due to %v", ErrTypeNotFound,
+		errors.Join(entityResolverErrs...).Error())
+}
+
+func entityResolverNameForPart(ctx context.Context, rep EntityRepresentation) (string, error) {
+	// we collect errors because a later entity resolver may work fine
+	// when an entity has multiple keys
+	entityResolverErrs := []error{}
+	for {
+		var (
+			m   EntityRepresentation
+			val any
+			ok  bool
+		)
+		_ = val
+		// if all of the KeyFields values for this resolver are null,
+		// we shouldn't use use it
+		allNull := true
+		m = rep
+		val, ok = m["sku"]
+		if !ok {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to missing Key Field \"sku\" for Part", ErrTypeNotFound))
+			break
+		}
+		if allNull {
+			allNull = val == nil
+		}
+		m = rep
+		val, ok = m["region"]
+		if !ok {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to missing Key Field \"region\" for Part", ErrTypeNotFound))
+			break
+		}
+		if allNull {
+			allNull = val == nil
+		}
+		if allNull {
+			entityResolverErrs = append(entityResolverErrs,
+				fmt.Errorf("%w due to all null value KeyFields for Part", ErrTypeNotFound))
+			break
+		}
+		return "findPartBySkuAndRegion", nil
+	}
+	return "", fmt.Errorf("%w for Part due to %v", ErrTypeNotFound,
 		errors.Join(entityResolverErrs...).Error())
 }
 

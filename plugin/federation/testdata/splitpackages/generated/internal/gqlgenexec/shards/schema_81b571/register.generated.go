@@ -28,6 +28,12 @@ func init() {
 		},
 		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
 	})
+	shardruntime.RegisterFieldDef(splitScope, "Contact", "greeting", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Contact).Greeting, nil
+		},
+		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
+	})
 	shardruntime.RegisterFieldDef(splitScope, "Contact", "heading", &shardruntime.FieldDef{
 		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
 			return obj.(*model.Contact).Heading, nil
@@ -46,9 +52,39 @@ func init() {
 		},
 		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
 	})
+	shardruntime.RegisterFieldDef(splitScope, "Contact", "nickname", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Contact).Nickname, nil
+		},
+		MarshalCodec: "marshalOString2ᚖstring", PanicHandled: true,
+	})
 	shardruntime.RegisterFieldDef(splitScope, "Contact", "title", &shardruntime.FieldDef{
 		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
 			return obj.(*model.Contact).Title, nil
+		},
+		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
+	})
+	shardruntime.RegisterFieldDef(splitScope, "Crate", "region", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Crate).Region, nil
+		},
+		MarshalCodec: "marshalOString2ᚖstring", PanicHandled: true,
+	})
+	shardruntime.RegisterFieldDef(splitScope, "Crate", "sku", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Crate).Sku, nil
+		},
+		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
+	})
+	shardruntime.RegisterFieldDef(splitScope, "Part", "region", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Part).Region, nil
+		},
+		MarshalCodec: "marshalOString2ᚖstring", PanicHandled: true,
+	})
+	shardruntime.RegisterFieldDef(splitScope, "Part", "sku", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Part).Sku, nil
 		},
 		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
 	})
@@ -70,9 +106,21 @@ func init() {
 		},
 		MarshalCodec: "marshalNInt2int", NonNull: true, PanicHandled: true,
 	})
+	shardruntime.RegisterFieldDef(splitScope, "Planet", "moons", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Planet).Moons, nil
+		},
+		MarshalCodec: "marshalOInt2ᚖint", PanicHandled: true,
+	})
 	shardruntime.RegisterFieldDef(splitScope, "Planet", "name", &shardruntime.FieldDef{
 		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
 			return obj.(*model.Planet).Name, nil
+		},
+		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
+	})
+	shardruntime.RegisterFieldDef(splitScope, "Planet", "orbit", &shardruntime.FieldDef{
+		Resolve: func(ctx context.Context, ec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+			return obj.(*model.Planet).Orbit, nil
 		},
 		MarshalCodec: "marshalNString2string", NonNull: true, PanicHandled: true,
 	})
@@ -90,5 +138,9 @@ func init() {
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalNInt2int", marshalNInt2int)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalNNamed2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐNamed", marshalNNamed2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐNamed)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalNThing2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐThing", marshalNThing2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋsplitpackagesᚋgeneratedᚋmodelᚐThing)
+	shardruntime.RegisterCodecMarshal(splitScope, "marshalOInt2int", marshalOInt2int)
+	shardruntime.RegisterCodecMarshal(splitScope, "marshalOInt2ᚖint", marshalOInt2ᚖint)
 	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalNInt2int", unmarshalNInt2int)
+	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalOInt2int", unmarshalOInt2int)
+	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalOInt2ᚖint", unmarshalOInt2ᚖint)
 }

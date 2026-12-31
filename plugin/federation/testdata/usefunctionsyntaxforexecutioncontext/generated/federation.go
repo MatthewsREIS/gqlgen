@@ -41,22 +41,12 @@ func (ec *executionContext) __resolve_entities(ctx context.Context, representati
 
 	repsMap := ec.buildRepresentationGroups(ctx, representations)
 
-	switch len(repsMap) {
-	case 0:
-		return list
-	case 1:
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
-	default:
-		// Lookups run one at a time: resolvers may share a per-request transaction,
-		// and one database connection cannot run two queries at once.
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
+	// Lookups run one at a time: resolvers may share a per-request transaction,
+	// and one database connection cannot run two queries at once.
+	for typeName, reps := range repsMap {
+		ec.resolveEntityGroup(ctx, typeName, reps, list)
 	}
+	return list
 }
 
 type EntityWithIndex struct {

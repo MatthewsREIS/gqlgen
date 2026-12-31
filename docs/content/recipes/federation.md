@@ -320,9 +320,10 @@ func (ec *executionContext) PopulateTodoRequires(ctx context.Context, entity *mo
 
 The `@entityResolver` directive enables optimization for entity resolver generation in GraphQL federation.
 
-Entity resolvers are called one at a time, so they can safely share a
-per-request database transaction. Use `@entityResolver(multi: true)` to resolve
-many entities of a type in one call.
+Within one `_entities` field, entity resolvers are called one at a time. Other
+resolvers can still run concurrently with them, including resolvers for fields on
+the returned entities and a second aliased `_entities` field. Use
+`@entityResolver(multi: true)` to resolve many entities of a type in one call.
 
 ### Configuration
 

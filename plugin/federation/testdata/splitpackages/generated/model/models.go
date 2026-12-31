@@ -24,11 +24,13 @@ func (this Account) GetName() string { return this.Name }
 func (Account) IsEntity() {}
 
 type Contact struct {
-	Name    string `json:"name"`
-	Company string `json:"company"`
-	Title   string `json:"title"`
-	Label   string `json:"label"`
-	Heading string `json:"heading"`
+	Name     string  `json:"name"`
+	Company  string  `json:"company"`
+	Title    string  `json:"title"`
+	Nickname *string `json:"nickname,omitempty"`
+	Greeting string  `json:"greeting"`
+	Label    string  `json:"label"`
+	Heading  string  `json:"heading"`
 }
 
 func (Contact) IsThing() {}
@@ -42,10 +44,31 @@ type ContactByNamesInput struct {
 	Name string `json:"Name"`
 }
 
+type Crate struct {
+	Sku    string  `json:"sku"`
+	Region *string `json:"region,omitempty"`
+}
+
+func (Crate) IsEntity() {}
+
+type CrateBySkuAndRegionsInput struct {
+	Sku    string  `json:"Sku"`
+	Region *string `json:"Region,omitempty"`
+}
+
+type Part struct {
+	Sku    string  `json:"sku"`
+	Region *string `json:"region,omitempty"`
+}
+
+func (Part) IsEntity() {}
+
 type Planet struct {
 	Name     string `json:"name"`
 	Diameter int    `json:"diameter"`
 	Mass     int    `json:"mass"`
+	Moons    *int   `json:"moons,omitempty"`
+	Orbit    string `json:"orbit"`
 	Size     int    `json:"size"`
 	Density  int    `json:"density"`
 }

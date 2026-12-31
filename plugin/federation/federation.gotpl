@@ -40,22 +40,12 @@ func (ec *executionContext) __resolve_entities(ctx context.Context, representati
 
 	repsMap := ec.buildRepresentationGroups(ctx, representations)
 
-	switch len(repsMap) {
-	case 0:
-		return list
-	case 1:
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
-	default:
-		// Lookups run one at a time: resolvers may share a per-request transaction,
-		// and one database connection cannot run two queries at once.
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
+	// Lookups run one at a time: resolvers may share a per-request transaction,
+	// and one database connection cannot run two queries at once.
+	for typeName, reps := range repsMap {
+		ec.resolveEntityGroup(ctx, typeName, reps, list)
 	}
+	return list
 }
 
 type EntityWithIndex struct {
@@ -168,7 +158,10 @@ func (ec *executionContext) resolveEntity(
 							return nil, fmt.Errorf(`unmarshalling param {{$j}} for {{$resolver.ResolverName}}(): %w`, err)
 							}
 							{{- if $splitPackages }}
-							id{{$j}} := value{{$j}}.({{ .Type.GO | ref }})
+							var id{{$j}} {{ .Type.GO | ref }}
+							if value{{$j}} != nil {
+								id{{$j}} = value{{$j}}.({{ .Type.GO | ref }})
+							}
 							{{- end }}
 						{{- end}}
 						entity, err := ec.{{ if $splitPackages }}resolvers{{ else }}Resolvers{{ end }}.Entity().{{.ResolverName | go}}(ctx, {{- range $j, $_ := .KeyFields -}} id{{$j}}, {{end}})
@@ -189,7 +182,11 @@ func (ec *executionContext) resolveEntity(
 								if err != nil {
 									return nil, err
 								}
-								entity.{{.Field.JoinGo `.`}} = required{{$i}}.({{ .Type.GO | ref }})
+								var typed{{$i}} {{ .Type.GO | ref }}
+								if required{{$i}} != nil {
+									typed{{$i}} = required{{$i}}.({{ .Type.GO | ref }})
+								}
+								entity.{{.Field.JoinGo `.`}} = typed{{$i}}
 								{{- else if $useFunctionSyntaxForExecutionContext -}}
 								entity.{{.Field.JoinGo `.`}}, err = {{.Type.UnmarshalFunc}}(ctx, ec, rep["{{.Field.Join `"].(map[string]any)["`}}"])
 								{{- else -}}
@@ -249,7 +246,10 @@ func (ec *executionContext) resolveManyEntities(
 									return errors.New(fmt.Sprintf("Field %s undefined in schema.", "{{.Definition.Name}}"))
 								}
 							{{- if $splitPackages }}
-							id{{$i}} := value{{$i}}.({{ .Type.GO | ref }})
+							var id{{$i}} {{ .Type.GO | ref }}
+							if value{{$i}} != nil {
+								id{{$i}} = value{{$i}}.({{ .Type.GO | ref }})
+							}
 							{{- end }}
 							{{end}}
 
@@ -283,7 +283,11 @@ func (ec *executionContext) resolveManyEntities(
 										if err != nil {
 											return err
 										}
-										entity.{{.Field.JoinGo `.`}} = required{{$i}}.({{ .Type.GO | ref }})
+										var typed{{$i}} {{ .Type.GO | ref }}
+										if required{{$i}} != nil {
+											typed{{$i}} = required{{$i}}.({{ .Type.GO | ref }})
+										}
+										entity.{{.Field.JoinGo `.`}} = typed{{$i}}
 										{{- else if $useFunctionSyntaxForExecutionContext -}}
 										entity.{{.Field.JoinGo `.`}}, err = {{.Type.UnmarshalFunc}}(ctx, ec, reps[i].entity["{{.Field.Join `"].(map[string]any)["`}}"])
 										{{- else -}}

@@ -263,7 +263,6 @@ func init() {
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalN__TypeKind2string", marshalN__TypeKind2string)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalOBoolean2bool", marshalOBoolean2bool)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalOBoolean2ᚖbool", marshalOBoolean2ᚖbool)
-	shardruntime.RegisterCodecMarshal(splitScope, "marshalOString2ᚖstring", marshalOString2ᚖstring)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ", marshalO__EnumValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐEnumValueᚄ)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalO__Field2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐFieldᚄ", marshalO__Field2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐFieldᚄ)
 	shardruntime.RegisterCodecMarshal(splitScope, "marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ", marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐInputValueᚄ)
@@ -276,5 +275,4 @@ func init() {
 	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalN__TypeKind2string", unmarshalN__TypeKind2string)
 	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalOBoolean2bool", unmarshalOBoolean2bool)
 	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalOBoolean2ᚖbool", unmarshalOBoolean2ᚖbool)
-	shardruntime.RegisterCodecUnmarshal(splitScope, "unmarshalOString2ᚖstring", unmarshalOString2ᚖstring)
 }

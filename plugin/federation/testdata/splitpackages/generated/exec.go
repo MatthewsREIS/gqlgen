@@ -50,24 +50,40 @@ type ComplexityRoot struct {
 	}
 
 	Contact struct {
-		Company func(childComplexity int) int
-		Heading func(childComplexity int) int
-		Label   func(childComplexity int) int
-		Name    func(childComplexity int) int
-		Title   func(childComplexity int) int
+		Company  func(childComplexity int) int
+		Greeting func(childComplexity int) int
+		Heading  func(childComplexity int) int
+		Label    func(childComplexity int) int
+		Name     func(childComplexity int) int
+		Nickname func(childComplexity int) int
+		Title    func(childComplexity int) int
+	}
+
+	Crate struct {
+		Region func(childComplexity int) int
+		Sku    func(childComplexity int) int
 	}
 
 	Entity struct {
-		FindAccountByID        func(childComplexity int, id string) int
-		FindManyContactByNames func(childComplexity int, reps []*model.ContactByNamesInput) int
-		FindPlanetByName       func(childComplexity int, name string) int
+		FindAccountByID              func(childComplexity int, id string) int
+		FindManyContactByNames       func(childComplexity int, reps []*model.ContactByNamesInput) int
+		FindManyCrateBySkuAndRegions func(childComplexity int, reps []*model.CrateBySkuAndRegionsInput) int
+		FindPartBySkuAndRegion       func(childComplexity int, sku string, region *string) int
+		FindPlanetByName             func(childComplexity int, name string) int
+	}
+
+	Part struct {
+		Region func(childComplexity int) int
+		Sku    func(childComplexity int) int
 	}
 
 	Planet struct {
 		Density  func(childComplexity int) int
 		Diameter func(childComplexity int) int
 		Mass     func(childComplexity int) int
+		Moons    func(childComplexity int) int
 		Name     func(childComplexity int) int
+		Orbit    func(childComplexity int) int
 		Size     func(childComplexity int) int
 	}
 
@@ -86,6 +102,8 @@ type ComplexityRoot struct {
 type EntityResolver interface {
 	FindAccountByID(ctx context.Context, id string) (*model.Account, error)
 	FindManyContactByNames(ctx context.Context, reps []*model.ContactByNamesInput) ([]*model.Contact, error)
+	FindManyCrateBySkuAndRegions(ctx context.Context, reps []*model.CrateBySkuAndRegionsInput) ([]*model.Crate, error)
+	FindPartBySkuAndRegion(ctx context.Context, sku string, region *string) (*model.Part, error)
 	FindPlanetByName(ctx context.Context, name string) (*model.Planet, error)
 }
 type QueryResolver interface {
@@ -133,6 +151,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Contact.Company(childComplexity), true
 
+	case "Contact.greeting":
+		if e.complexity.Contact.Greeting == nil {
+			break
+		}
+
+		return e.complexity.Contact.Greeting(childComplexity), true
+
 	case "Contact.heading":
 		if e.complexity.Contact.Heading == nil {
 			break
@@ -154,12 +179,33 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Contact.Name(childComplexity), true
 
+	case "Contact.nickname":
+		if e.complexity.Contact.Nickname == nil {
+			break
+		}
+
+		return e.complexity.Contact.Nickname(childComplexity), true
+
 	case "Contact.title":
 		if e.complexity.Contact.Title == nil {
 			break
 		}
 
 		return e.complexity.Contact.Title(childComplexity), true
+
+	case "Crate.region":
+		if e.complexity.Crate.Region == nil {
+			break
+		}
+
+		return e.complexity.Crate.Region(childComplexity), true
+
+	case "Crate.sku":
+		if e.complexity.Crate.Sku == nil {
+			break
+		}
+
+		return e.complexity.Crate.Sku(childComplexity), true
 
 	case "Entity.findAccountByID":
 		if e.complexity.Entity.FindAccountByID == nil {
@@ -193,6 +239,38 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Entity.FindManyContactByNames(childComplexity, args["reps"].([]*model.ContactByNamesInput)), true
 
+	case "Entity.findManyCrateBySkuAndRegions":
+		if e.complexity.Entity.FindManyCrateBySkuAndRegions == nil {
+			break
+		}
+
+		argsHandler, ok := shardruntime.LookupArgs("github.com/99designs/gqlgen/plugin/federation/testdata/splitpackages/generated", "field_Entity_findManyCrateBySkuAndRegions_args")
+		if !ok {
+			return 0, false
+		}
+		args, err := argsHandler(ctx, &ec, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Entity.FindManyCrateBySkuAndRegions(childComplexity, args["reps"].([]*model.CrateBySkuAndRegionsInput)), true
+
+	case "Entity.findPartBySkuAndRegion":
+		if e.complexity.Entity.FindPartBySkuAndRegion == nil {
+			break
+		}
+
+		argsHandler, ok := shardruntime.LookupArgs("github.com/99designs/gqlgen/plugin/federation/testdata/splitpackages/generated", "field_Entity_findPartBySkuAndRegion_args")
+		if !ok {
+			return 0, false
+		}
+		args, err := argsHandler(ctx, &ec, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Entity.FindPartBySkuAndRegion(childComplexity, args["sku"].(string), args["region"].(*string)), true
+
 	case "Entity.findPlanetByName":
 		if e.complexity.Entity.FindPlanetByName == nil {
 			break
@@ -208,6 +286,20 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Entity.FindPlanetByName(childComplexity, args["name"].(string)), true
+
+	case "Part.region":
+		if e.complexity.Part.Region == nil {
+			break
+		}
+
+		return e.complexity.Part.Region(childComplexity), true
+
+	case "Part.sku":
+		if e.complexity.Part.Sku == nil {
+			break
+		}
+
+		return e.complexity.Part.Sku(childComplexity), true
 
 	case "Planet.density":
 		if e.complexity.Planet.Density == nil {
@@ -230,12 +322,26 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Planet.Mass(childComplexity), true
 
+	case "Planet.moons":
+		if e.complexity.Planet.Moons == nil {
+			break
+		}
+
+		return e.complexity.Planet.Moons(childComplexity), true
+
 	case "Planet.name":
 		if e.complexity.Planet.Name == nil {
 			break
 		}
 
 		return e.complexity.Planet.Name(childComplexity), true
+
+	case "Planet.orbit":
+		if e.complexity.Planet.Orbit == nil {
+			break
+		}
+
+		return e.complexity.Planet.Orbit(childComplexity), true
 
 	case "Planet.size":
 		if e.complexity.Planet.Size == nil {
@@ -465,6 +571,13 @@ func (ec *executionContext) _Contact(ctx context.Context, sel ast.SelectionSet, 
 	}
 	return handler(ctx, ec, sel, obj)
 }
+func (ec *executionContext) _Crate(ctx context.Context, sel ast.SelectionSet, obj *model.Crate) graphql.Marshaler {
+	handler, ok := shardruntime.LookupObject("github.com/99designs/gqlgen/plugin/federation/testdata/splitpackages/generated", "Crate")
+	if !ok {
+		panic(fmt.Sprintf("missing object shard handler for %s", "Crate"))
+	}
+	return handler(ctx, ec, sel, obj)
+}
 
 var entityImplementors = []string{"Entity"}
 
@@ -498,6 +611,13 @@ func (ec *executionContext) _Entity(ctx context.Context, sel ast.SelectionSet) g
 		return graphql.Null
 	}
 	return out
+}
+func (ec *executionContext) _Part(ctx context.Context, sel ast.SelectionSet, obj *model.Part) graphql.Marshaler {
+	handler, ok := shardruntime.LookupObject("github.com/99designs/gqlgen/plugin/federation/testdata/splitpackages/generated", "Part")
+	if !ok {
+		panic(fmt.Sprintf("missing object shard handler for %s", "Part"))
+	}
+	return handler(ctx, ec, sel, obj)
 }
 func (ec *executionContext) _Planet(ctx context.Context, sel ast.SelectionSet, obj *model.Planet) graphql.Marshaler {
 	handler, ok := shardruntime.LookupObject("github.com/99designs/gqlgen/plugin/federation/testdata/splitpackages/generated", "Planet")
@@ -605,6 +725,18 @@ func init() {
 		_ = fc
 		return ec.resolvers.Entity().FindManyContactByNames(ctx, fc.Args["reps"].([]*model.ContactByNamesInput))
 	})
+	shardruntime.RegisterResolverInvoker(scope, "Entity", "findManyCrateBySkuAndRegions", func(ctx context.Context, oec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+		ec := oec.(*executionContext)
+		fc := graphql.GetFieldContext(ctx)
+		_ = fc
+		return ec.resolvers.Entity().FindManyCrateBySkuAndRegions(ctx, fc.Args["reps"].([]*model.CrateBySkuAndRegionsInput))
+	})
+	shardruntime.RegisterResolverInvoker(scope, "Entity", "findPartBySkuAndRegion", func(ctx context.Context, oec shardruntime.ObjectExecutionContext, obj any) (any, error) {
+		ec := oec.(*executionContext)
+		fc := graphql.GetFieldContext(ctx)
+		_ = fc
+		return ec.resolvers.Entity().FindPartBySkuAndRegion(ctx, fc.Args["sku"].(string), fc.Args["region"].(*string))
+	})
 	shardruntime.RegisterResolverInvoker(scope, "Entity", "findPlanetByName", func(ctx context.Context, oec shardruntime.ObjectExecutionContext, obj any) (any, error) {
 		ec := oec.(*executionContext)
 		fc := graphql.GetFieldContext(ctx)
@@ -678,6 +810,8 @@ type Contact implements Named @key(fields: "name") @entityResolver(multi: true) 
     name: String!
     company: String! @external
     title: String! @external
+    nickname: String @external
+    greeting: String! @requires(fields: "nickname")
     label: String! @requires(fields: "company")
     heading: String! @requires(fields: "title")
 }
@@ -686,8 +820,20 @@ type Planet @key(fields: "name") {
     name: String!
     diameter: Int! @external
     mass: Int! @external
+    moons: Int @external
+    orbit: String! @requires(fields: "moons")
     size: Int! @requires(fields: "diameter")
     density: Int! @requires(fields: "mass")
+}
+
+type Part @key(fields: "sku region") {
+    sku: String!
+    region: String
+}
+
+type Crate @key(fields: "sku region") @entityResolver(multi: true) {
+    sku: String!
+    region: String
 }
 
 type Query {
@@ -748,16 +894,23 @@ type Query {
 `, BuiltIn: true},
 	{Name: "../../../federation/entity.graphql", Input: `
 # a union of all types that use the @key directive
-union _Entity = Account | Contact | Planet
+union _Entity = Account | Contact | Crate | Part | Planet
 
 input ContactByNamesInput {
 	Name: String!
+}
+
+input CrateBySkuAndRegionsInput {
+	Sku: String!
+	Region: String
 }
 
 # fake type to build resolver interfaces for users to implement
 type Entity {
 	findAccountByID(id: ID!,): Account!
 	findManyContactByNames(reps: [ContactByNamesInput]!): [Contact]
+	findManyCrateBySkuAndRegions(reps: [CrateBySkuAndRegionsInput]!): [Crate]
+	findPartBySkuAndRegion(sku: String!,region: String,): Part!
 	findPlanetByName(name: String!,): Planet!
 }
 
@@ -852,6 +1005,20 @@ func (ec *executionContext) __Entity(ctx context.Context, sel ast.SelectionSet, 
 			return graphql.Null
 		}
 		return ec._Planet(ctx, sel, obj)
+	case model.Part:
+		return ec._Part(ctx, sel, &obj)
+	case *model.Part:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._Part(ctx, sel, obj)
+	case model.Crate:
+		return ec._Crate(ctx, sel, &obj)
+	case *model.Crate:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._Crate(ctx, sel, obj)
 	default:
 		if typedObj, ok := obj.(graphql.Marshaler); ok {
 			return typedObj

@@ -26,6 +26,20 @@ func (r *entityResolver) FindManyContactByNames(ctx context.Context, reps []*mod
 	return contacts, nil
 }
 
+// FindManyCrateBySkuAndRegions is the resolver for the findManyCrateBySkuAndRegions field.
+func (r *entityResolver) FindManyCrateBySkuAndRegions(ctx context.Context, reps []*model.CrateBySkuAndRegionsInput) ([]*model.Crate, error) {
+	crates := make([]*model.Crate, len(reps))
+	for i, rep := range reps {
+		crates[i] = &model.Crate{Sku: rep.Sku, Region: rep.Region}
+	}
+	return crates, nil
+}
+
+// FindPartBySkuAndRegion is the resolver for the findPartBySkuAndRegion field.
+func (r *entityResolver) FindPartBySkuAndRegion(ctx context.Context, sku string, region *string) (*model.Part, error) {
+	return &model.Part{Sku: sku, Region: region}, nil
+}
+
 // FindPlanetByName is the resolver for the findPlanetByName field.
 func (r *entityResolver) FindPlanetByName(ctx context.Context, name string) (*model.Planet, error) {
 	return &model.Planet{Name: name}, nil
