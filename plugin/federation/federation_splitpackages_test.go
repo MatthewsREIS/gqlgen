@@ -90,8 +90,20 @@ func TestSplitPackagesFederation(t *testing.T) {
 			client.Var("representations", []map[string]any{
 				{"__typename": "Part", "sku": "p1", "region": nil},
 				{"__typename": "Crate", "sku": "c1", "region": nil},
-				{"__typename": "Contact", "name": "Ada", "company": "Engines", "title": "Countess", "nickname": nil},
-				{"__typename": "Planet", "name": "Mars", "diameter": 6779, "mass": 642, "moons": nil},
+				{
+					"__typename": "Contact",
+					"name":       "Ada",
+					"company":    "Engines",
+					"title":      "Countess",
+					"nickname":   nil,
+				},
+				{
+					"__typename": "Planet",
+					"name":       "Mars",
+					"diameter":   6779,
+					"mass":       642,
+					"moons":      nil,
+				},
 			}),
 		)
 
@@ -120,7 +132,10 @@ func TestSplitPackagesFederation(t *testing.T) {
 			Thing struct{ Label string }
 			Named struct{ ID, Name string }
 		}
-		c.MustPost(`{ thing { ... on Contact { label } } named { name ... on Account { id } } }`, &resp)
+		c.MustPost(
+			`{ thing { ... on Contact { label } } named { name ... on Account { id } } }`,
+			&resp,
+		)
 		require.Equal(t, "from a union", resp.Thing.Label)
 		require.Equal(t, "7", resp.Named.ID)
 		require.Equal(t, "from an interface", resp.Named.Name)
@@ -158,12 +173,18 @@ type splitEntities struct {
 	probe *overlapProbe
 }
 
-func (r splitEntities) FindAccountByID(ctx context.Context, id string) (*splitmodel.Account, error) {
+func (r splitEntities) FindAccountByID(
+	ctx context.Context,
+	id string,
+) (*splitmodel.Account, error) {
 	r.probe.lookup()
 	return r.EntityResolver.FindAccountByID(ctx, id)
 }
 
-func (r splitEntities) FindManyContactByNames(ctx context.Context, reps []*splitmodel.ContactByNamesInput) ([]*splitmodel.Contact, error) {
+func (r splitEntities) FindManyContactByNames(
+	ctx context.Context,
+	reps []*splitmodel.ContactByNamesInput,
+) ([]*splitmodel.Contact, error) {
 	r.probe.lookup()
 	return r.EntityResolver.FindManyContactByNames(ctx, reps)
 }
@@ -180,12 +201,18 @@ type singleFileEntities struct {
 	probe *overlapProbe
 }
 
-func (r singleFileEntities) FindHelloByName(ctx context.Context, name string) (*entityresolvermodel.Hello, error) {
+func (r singleFileEntities) FindHelloByName(
+	ctx context.Context,
+	name string,
+) (*entityresolvermodel.Hello, error) {
 	r.probe.lookup()
 	return r.EntityResolver.FindHelloByName(ctx, name)
 }
 
-func (r singleFileEntities) FindWorldNameByName(ctx context.Context, name string) (*entityresolvermodel.WorldName, error) {
+func (r singleFileEntities) FindWorldNameByName(
+	ctx context.Context,
+	name string,
+) (*entityresolvermodel.WorldName, error) {
 	r.probe.lookup()
 	return r.EntityResolver.FindWorldNameByName(ctx, name)
 }
