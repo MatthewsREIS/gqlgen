@@ -639,7 +639,7 @@ func init() {
 		_ = fc
 		{{- end }}
 		{{- if $field.IsMethod }}
-		return ec.{{ $field.GoFieldName }}({{ $field.CallArgs }})
+		return ec.{{ $field.GoFieldName }}({{ $field.CallArgs }}){{ if $field.NoErr }}, nil{{ end }}
 		{{- else }}
 		return ec.{{ $field.GoFieldName }}, nil
 		{{- end }}
@@ -666,6 +666,18 @@ func init() {
 	})
 {{- end }}
 {{- end }}
+{{- end }}
+{{- /* Codecs look unions and interfaces up by name, as they do objects */}}
+{{- range $interface := .Interfaces }}
+	shardruntime.RegisterObject(scope, {{ $interface.Name | quote }}, func(ctx context.Context, oec shardruntime.ObjectExecutionContext, sel ast.SelectionSet, obj any) graphql.Marshaler {
+		ec := oec.(*executionContext)
+		typed, _ := obj.({{ $interface.Type | ref }})
+		{{- if $useFunctionSyntaxForExecutionContext }}
+		return _{{ $interface.Name }}(ctx, ec, sel, typed)
+		{{- else }}
+		return ec._{{ $interface.Name }}(ctx, sel, typed)
+		{{- end }}
+	})
 {{- end }}
 }
 

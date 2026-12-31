@@ -1,0 +1,18 @@
+schema:
+  - "testdata/splitpackages/schema.graphql"
+exec:
+  layout: split-packages
+  filename: testdata/splitpackages/generated/exec.go
+  package: generated
+federation:
+  filename: testdata/splitpackages/generated/federation.go
+  package: generated
+  version: 2
+model:
+  filename: testdata/splitpackages/generated/model/models.go
+  package: model
+resolver:
+  filename: testdata/splitpackages/resolver.go
+  layout: follow-schema
+  dir: testdata/splitpackages
+  package: splitpackages

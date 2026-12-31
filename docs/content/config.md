@@ -309,7 +309,6 @@ For a single gqlgen project, what gqlgen config works best really changes at a f
 4. many teams + custom architecture - separate schema and resolvers into separate packages as [in this example](https://github.com/99designs/gqlgen/tree/master/_examples/large-project-structure/integration/go.mod) (see below)
 5. very large type systems (more than 65,000 methods) - `use_function_syntax_for_execution_context`
 
-> Note: `exec.layout: split-packages` is currently not compatible with `federation` output in the same config.
 However, some will instead choose to adopt GraphQL Federation and split into multiple gqlgen instances before one of these growth points is even reached.
 
 Big projects usually divide into a separate domains, grouping all related files and resources under a folder such as:

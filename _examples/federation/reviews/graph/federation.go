@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"sync"
 
 	"github.com/99designs/gqlgen/_examples/federation/reviews/graph/model"
 	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
@@ -42,26 +41,12 @@ func (ec *executionContext) __resolve_entities(ctx context.Context, representati
 
 	repsMap := ec.buildRepresentationGroups(ctx, representations)
 
-	switch len(repsMap) {
-	case 0:
-		return list
-	case 1:
-		for typeName, reps := range repsMap {
-			ec.resolveEntityGroup(ctx, typeName, reps, list)
-		}
-		return list
-	default:
-		var g sync.WaitGroup
-		g.Add(len(repsMap))
-		for typeName, reps := range repsMap {
-			go func(typeName string, reps []EntityWithIndex) {
-				ec.resolveEntityGroup(ctx, typeName, reps, list)
-				g.Done()
-			}(typeName, reps)
-		}
-		g.Wait()
-		return list
+	// Lookups run one at a time: resolvers may share a per-request transaction,
+	// and one database connection cannot run two queries at once.
+	for typeName, reps := range repsMap {
+		ec.resolveEntityGroup(ctx, typeName, reps, list)
 	}
+	return list
 }
 
 type EntityWithIndex struct {
@@ -76,8 +61,7 @@ type EntityWithIndex struct {
 // We make it a map because we know the top level JSON is always an object.
 type EntityRepresentation map[string]any
 
-// We group entities by typename so that we can parallelize their resolution.
-// This is particularly helpful when there are entity groups in multi mode.
+// Entities are grouped by typename so that each multi resolver gets its whole group at once.
 func (ec *executionContext) buildRepresentationGroups(
 	ctx context.Context,
 	representations []map[string]any,
@@ -113,23 +97,14 @@ func (ec *executionContext) resolveEntityGroup(
 			ec.Error(ctx, err)
 		}
 	} else {
-		// if there are multiple entities to resolve, parallelize (similar to
-		// graphql.FieldSet.Dispatch)
-		var e sync.WaitGroup
-		e.Add(len(reps))
-		for i, rep := range reps {
-			i, rep := i, rep
-			go func(i int, rep EntityWithIndex) {
-				entity, err := ec.resolveEntity(ctx, typeName, rep.entity)
-				if err != nil {
-					ec.Error(ctx, err)
-				} else {
-					list[rep.index] = entity
-				}
-				e.Done()
-			}(i, rep)
+		for _, rep := range reps {
+			entity, err := ec.resolveEntity(ctx, typeName, rep.entity)
+			if err != nil {
+				ec.Error(ctx, err)
+			} else {
+				list[rep.index] = entity
+			}
 		}
-		e.Wait()
 	}
 }
 
@@ -147,8 +122,8 @@ func (ec *executionContext) resolveEntity(
 	typeName string,
 	rep EntityRepresentation,
 ) (e fedruntime.Entity, err error) {
-	// we need to do our own panic handling, because we may be called in a
-	// goroutine, where the usual panic handling can't catch us
+	// Recovering here turns a panic into an error for this lookup alone,
+	// instead of failing the whole _entities field.
 	defer func() {
 		if r := recover(); r != nil {
 			err = ec.Recover(ctx, r)
@@ -186,8 +161,8 @@ func (ec *executionContext) resolveManyEntities(
 	reps []EntityWithIndex,
 	list []fedruntime.Entity,
 ) (err error) {
-	// we need to do our own panic handling, because we may be called in a
-	// goroutine, where the usual panic handling can't catch us
+	// Recovering here turns a panic into an error for this lookup alone,
+	// instead of failing the whole _entities field.
 	defer func() {
 		if r := recover(); r != nil {
 			err = ec.Recover(ctx, r)

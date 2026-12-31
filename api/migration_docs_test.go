@@ -21,7 +21,6 @@ func TestMigrationDocsExamplesStillValid(t *testing.T) {
 		"rm -rf graph/internal/gqlgenexec",
 		"Keep your `resolver` layout as-is unless you also want to change resolver generation separately.",
 		"Existing resolver package paths remain compatible; only split-packages internals move under `graph/internal/...`.",
-		"`exec.layout: split-packages` is not yet compatible with `federation` in the same config.",
 	}
 
 	for _, snippet := range requiredSnippets {

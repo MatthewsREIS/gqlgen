@@ -92,10 +92,6 @@ After migration, expect:
 - Small generated shard import/runtime files in the root package.
 - Existing resolver package paths remain compatible; only split-packages internals move under `graph/internal/...`.
 
-Current limitation:
-
-- `exec.layout: split-packages` is not yet compatible with `federation` in the same config.
-
 ## Reporting Issues
 
 If you think you've found a bug, or something isn't behaving the way you think it should, please raise an [issue](https://github.com/99designs/gqlgen/issues) on GitHub.
