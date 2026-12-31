@@ -6,7 +6,9 @@ const config: CodegenConfig = {
     documents: 'src/**/*.graphql',
     generates: {
         'src/generated/': {
-            preset: 'client-preset'
+            preset: 'client-preset',
+            // The spec reads enum members at run time; the default emits type-only string unions.
+            config: { enumType: 'native' }
         },
         'src/generated/schema-fetched.graphql': {
             plugins: ['schema-ast'],

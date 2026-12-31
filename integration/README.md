@@ -10,6 +10,7 @@ go run server/cmd/integration/server.go
 And in another terminal:
 ```bash
 cd integration
+# Needs Node 22.18 or later.
 npm ci
 npm run test
 ```
