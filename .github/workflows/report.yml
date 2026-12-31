@@ -12,12 +12,13 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write
+      checks: write
     steps:
     - name: Download Test Report
       uses: dawidd6/action-download-artifact@8305c0f1062bb0d184d09ef4493ecb9288447732 # v20
       with:
-        name: junit-test-results
+        name: test-junit-.*
+        name_is_regexp: true
         workflow: ${{ github.event.workflow.id }}
         run_id: ${{ github.event.workflow_run.id }}
     - name: Publish Test Report
