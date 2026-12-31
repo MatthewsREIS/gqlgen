@@ -78,7 +78,8 @@ func TestLayoutGuardrailsUnchanged(t *testing.T) {
 	)
 }
 
-func TestSplitPackagesFederationStillUnsupported(t *testing.T) {
+// Intent: a split-packages project may configure federation.
+func TestSplitPackagesFederationConfigLoads(t *testing.T) {
 	workDir := t.TempDir()
 	configFile := filepath.Join(workDir, "gqlgen.yml")
 	schemaFile := filepath.Join(workDir, "schema.graphqls")
@@ -97,9 +98,7 @@ federation:
 
 	cfg, err := config.LoadConfig(configFile)
 	require.NoError(t, err)
-	err = cfg.Init()
-	require.Error(t, err)
-	require.ErrorContains(t, err, "federation is not supported with exec.layout=split-packages yet")
+	require.NoError(t, cfg.Init())
 }
 
 func TestSplitPackagesDeterminism(t *testing.T) {

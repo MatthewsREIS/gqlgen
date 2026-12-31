@@ -2,13 +2,13 @@
 {{ reserveImport "errors"  }}
 {{ reserveImport "fmt"  }}
 {{ reserveImport "strings"  }}
-{{ reserveImport "sync"  }}
 
 {{ reserveImport "github.com/99designs/gqlgen/plugin/federation/fedruntime" }}
 {{ $options := .PackageOptions }}
 {{ $usePointers := .UsePointers }}
 
 {{ $useFunctionSyntaxForExecutionContext := .UseFunctionSyntaxForExecutionContext }}
+{{ $splitPackages := .SplitPackages }}
 
 var (
 	ErrUnknownType = errors.New("unknown type")
@@ -49,15 +49,11 @@ func (ec *executionContext) __resolve_entities(ctx context.Context, representati
 		}
 		return list
 	default:
-		var g sync.WaitGroup
-		g.Add(len(repsMap))
+		// Lookups run one at a time: resolvers may share a per-request transaction,
+		// and one database connection cannot run two queries at once.
 		for typeName, reps := range repsMap {
-			go func(typeName string, reps []EntityWithIndex) {
-				ec.resolveEntityGroup(ctx, typeName, reps, list)
-				g.Done()
-			}(typeName, reps)
+			ec.resolveEntityGroup(ctx, typeName, reps, list)
 		}
-		g.Wait()
 		return list
 	}
 }
@@ -74,8 +70,7 @@ type EntityWithIndex struct {
 // We make it a map because we know the top level JSON is always an object.
 type EntityRepresentation map[string]any
 
-	// We group entities by typename so that we can parallelize their resolution.
-	// This is particularly helpful when there are entity groups in multi mode.
+	// Entities are grouped by typename so that each multi resolver gets its whole group at once.
 func (ec *executionContext) buildRepresentationGroups(
 	ctx context.Context,
 	representations []map[string]any,
@@ -111,23 +106,14 @@ func (ec *executionContext) resolveEntityGroup(
 			ec.Error(ctx, err)
 		}
 	} else {
-		// if there are multiple entities to resolve, parallelize (similar to
-		// graphql.FieldSet.Dispatch)
-		var e sync.WaitGroup
-		e.Add(len(reps))
-		for i, rep := range reps {
-			i, rep := i, rep
-			go func(i int, rep EntityWithIndex) {
-				entity, err := ec.resolveEntity(ctx, typeName, rep.entity)
-				if err != nil {
-					ec.Error(ctx, err)
-				} else {
-					list[rep.index] = entity
-				}
-				e.Done()
-			}(i, rep)
+		for _, rep := range reps {
+			entity, err := ec.resolveEntity(ctx, typeName, rep.entity)
+			if err != nil {
+				ec.Error(ctx, err)
+			} else {
+				list[rep.index] = entity
+			}
 		}
-		e.Wait()
 	}
 }
 
@@ -151,8 +137,8 @@ func (ec *executionContext) resolveEntity(
 	typeName string,
 	rep EntityRepresentation,
 ) (e fedruntime.Entity, err error) {
-		// we need to do our own panic handling, because we may be called in a
-		// goroutine, where the usual panic handling can't catch us
+		// Recovering here turns a panic into an error for this lookup alone,
+		// instead of failing the whole _entities field.
 		defer func () {
 			if r := recover(); r != nil {
 				err = ec.Recover(ctx, r)
@@ -171,7 +157,9 @@ func (ec *executionContext) resolveEntity(
 					{{ range $i, $resolver := .Resolvers }}
 					case "{{.ResolverName}}":
 						{{- range $j, $keyField := .KeyFields }}
-						{{ if $useFunctionSyntaxForExecutionContext -}}
+						{{ if $splitPackages -}}
+						value{{$j}}, err := ec.UnmarshalCodec(ctx, "{{.Type.UnmarshalFunc}}", rep["{{.Field.Join `"].(map[string]any)["`}}"])
+						{{- else if $useFunctionSyntaxForExecutionContext -}}
 						id{{$j}}, err := {{.Type.UnmarshalFunc}}(ctx, ec, rep["{{.Field.Join `"].(map[string]any)["`}}"])
 						{{- else -}}
 						id{{$j}}, err := ec.{{.Type.UnmarshalFunc}}(ctx, rep["{{.Field.Join `"].(map[string]any)["`}}"])
@@ -179,8 +167,11 @@ func (ec *executionContext) resolveEntity(
 							if err != nil {
 							return nil, fmt.Errorf(`unmarshalling param {{$j}} for {{$resolver.ResolverName}}(): %w`, err)
 							}
+							{{- if $splitPackages }}
+							id{{$j}} := value{{$j}}.({{ .Type.GO | ref }})
+							{{- end }}
 						{{- end}}
-						entity, err := ec.Resolvers.Entity().{{.ResolverName | go}}(ctx, {{- range $j, $_ := .KeyFields -}} id{{$j}}, {{end}})
+						entity, err := ec.{{ if $splitPackages }}resolvers{{ else }}Resolvers{{ end }}.Entity().{{.ResolverName | go}}(ctx, {{- range $j, $_ := .KeyFields -}} id{{$j}}, {{end}})
 						if err != nil {
 							return nil, fmt.Errorf(`resolving Entity "{{$entity.Def.Name}}": %w`, err)
 						}
@@ -192,8 +183,14 @@ func (ec *executionContext) resolveEntity(
 								return nil, fmt.Errorf(`populating requires for Entity "{{$entity.Def.Name}}": %w`, err)
 							}
 						{{- else }}
-							{{ range $entity.Requires }}
-								{{ if $useFunctionSyntaxForExecutionContext -}}
+							{{ range $i, $_ := $entity.Requires }}
+								{{ if $splitPackages -}}
+								required{{$i}}, err := ec.UnmarshalCodec(ctx, "{{.Type.UnmarshalFunc}}", rep["{{.Field.Join `"].(map[string]any)["`}}"])
+								if err != nil {
+									return nil, err
+								}
+								entity.{{.Field.JoinGo `.`}} = required{{$i}}.({{ .Type.GO | ref }})
+								{{- else if $useFunctionSyntaxForExecutionContext -}}
 								entity.{{.Field.JoinGo `.`}}, err = {{.Type.UnmarshalFunc}}(ctx, ec, rep["{{.Field.Join `"].(map[string]any)["`}}"])
 								{{- else -}}
 								entity.{{.Field.JoinGo `.`}}, err = ec.{{.Type.UnmarshalFunc}}(ctx, rep["{{.Field.Join `"].(map[string]any)["`}}"])
@@ -218,8 +215,8 @@ func (ec *executionContext) resolveManyEntities(
 	reps []EntityWithIndex,
 	list []fedruntime.Entity,
 ) (err error) {
-		// we need to do our own panic handling, because we may be called in a
-		// goroutine, where the usual panic handling can't catch us
+		// Recovering here turns a panic into an error for this lookup alone,
+		// instead of failing the whole _entities field.
 		defer func () {
 			if r := recover(); r != nil {
 				err = ec.Recover(ctx, r)
@@ -241,7 +238,9 @@ func (ec *executionContext) resolveManyEntities(
 
 						for i, rep := range reps {
 							{{ range $i, $keyField := .KeyFields -}}
-							{{ if $useFunctionSyntaxForExecutionContext -}}
+							{{ if $splitPackages -}}
+							value{{$i}}, err := ec.UnmarshalCodec(ctx, "{{.Type.UnmarshalFunc}}", rep.entity["{{.Field.Join `"].(map[string]any)["`}}"])
+							{{- else if $useFunctionSyntaxForExecutionContext -}}
 							id{{$i}}, err := {{.Type.UnmarshalFunc}}(ctx, ec, rep.entity["{{.Field.Join `"].(map[string]any)["`}}"])
 							{{- else -}}
 							id{{$i}}, err := ec.{{.Type.UnmarshalFunc}}(ctx, rep.entity["{{.Field.Join `"].(map[string]any)["`}}"])
@@ -249,6 +248,9 @@ func (ec *executionContext) resolveManyEntities(
 								if err != nil {
 									return errors.New(fmt.Sprintf("Field %s undefined in schema.", "{{.Definition.Name}}"))
 								}
+							{{- if $splitPackages }}
+							id{{$i}} := value{{$i}}.({{ .Type.GO | ref }})
+							{{- end }}
 							{{end}}
 
 						typedReps[i] = &{{.LookupInputType}} {
@@ -258,7 +260,7 @@ func (ec *executionContext) resolveManyEntities(
 							}
 						}
 
-					entities, err := ec.Resolvers.Entity().{{.ResolverName | go}}(ctx, typedReps)
+					entities, err := ec.{{ if $splitPackages }}resolvers{{ else }}Resolvers{{ end }}.Entity().{{.ResolverName | go}}(ctx, typedReps)
 						if err != nil {
 							return err
 						}
@@ -270,13 +272,19 @@ func (ec *executionContext) resolveManyEntities(
 									return fmt.Errorf(`populating requires for Entity "{{$entity.Def.Name}}": %w`, err)
 								}
 							{{- end }}
-							{{- range $entity.Requires }}
+							{{- range $i, $_ := $entity.Requires }}
 								{{- if $options.ComputedRequires }}
 									{{/* We don't do anything in this case, computed requires are handled by standard resolvers */}}
 								{{- else if $.PackageOptions.ExplicitRequires }}
 									{{/* already handled above */}}
 								{{- else }}
-									{{ if $useFunctionSyntaxForExecutionContext -}}
+									{{ if $splitPackages -}}
+										required{{$i}}, err := ec.UnmarshalCodec(ctx, "{{.Type.UnmarshalFunc}}", reps[i].entity["{{.Field.Join `"].(map[string]any)["`}}"])
+										if err != nil {
+											return err
+										}
+										entity.{{.Field.JoinGo `.`}} = required{{$i}}.({{ .Type.GO | ref }})
+										{{- else if $useFunctionSyntaxForExecutionContext -}}
 										entity.{{.Field.JoinGo `.`}}, err = {{.Type.UnmarshalFunc}}(ctx, ec, reps[i].entity["{{.Field.Join `"].(map[string]any)["`}}"])
 										{{- else -}}
 										entity.{{.Field.JoinGo `.`}}, err = ec.{{.Type.UnmarshalFunc}}(ctx, reps[i].entity["{{.Field.Join `"].(map[string]any)["`}}"])

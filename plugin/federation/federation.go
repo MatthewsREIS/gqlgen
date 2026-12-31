@@ -414,7 +414,9 @@ func (f *Federation) GenerateCode(data *codegen.Data) error {
 			Federation
 			UsePointers                          bool
 			UseFunctionSyntaxForExecutionContext bool
-		}{*f, data.Config.ResolversAlwaysReturnPointers, data.Config.UseFunctionSyntaxForExecutionContext},
+			SplitPackages                        bool
+		}{*f, data.Config.ResolversAlwaysReturnPointers, data.Config.UseFunctionSyntaxForExecutionContext,
+			data.Config.Exec.Layout == config.ExecLayoutSplitPackages},
 		GeneratedHeader: true,
 		Packages:        data.Config.Packages,
 		Template:        federationTemplate,

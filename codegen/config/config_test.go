@@ -324,7 +324,7 @@ func TestConfigCheckSplitPackages(t *testing.T) {
 		require.Equal(t, "{name}.generated.go", cfg.Exec.ShardFilenameTemplate)
 	})
 
-	t.Run("federation unsupported in split-packages", func(t *testing.T) {
+	t.Run("federation allowed in split-packages", func(t *testing.T) {
 		cfg := Config{
 			Exec: ExecConfig{
 				Layout:   ExecLayoutSplitPackages,
@@ -335,11 +335,7 @@ func TestConfigCheckSplitPackages(t *testing.T) {
 			},
 		}
 
-		require.EqualError(
-			t,
-			cfg.check(),
-			"federation is not supported with exec.layout=split-packages yet",
-		)
+		require.NoError(t, cfg.check())
 	})
 }
 

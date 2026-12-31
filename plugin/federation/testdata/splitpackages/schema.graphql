@@ -1,0 +1,33 @@
+directive @entityResolver(multi: Boolean) on OBJECT
+
+interface Named {
+    name: String!
+}
+
+union Thing = Account | Contact
+
+type Account implements Named @key(fields: "id") {
+    id: ID!
+    name: String!
+}
+
+type Contact implements Named @key(fields: "name") @entityResolver(multi: true) {
+    name: String!
+    company: String! @external
+    title: String! @external
+    label: String! @requires(fields: "company")
+    heading: String! @requires(fields: "title")
+}
+
+type Planet @key(fields: "name") {
+    name: String!
+    diameter: Int! @external
+    mass: Int! @external
+    size: Int! @requires(fields: "diameter")
+    density: Int! @requires(fields: "mass")
+}
+
+type Query {
+    thing: Thing!
+    named: Named!
+}
