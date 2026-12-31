@@ -36,5 +36,3 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/text v0.41.0
 )
-
-replace github.com/gorilla/websocket => github.com/gorilla/websocket v1.5.3
